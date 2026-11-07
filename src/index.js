@@ -49,7 +49,27 @@ const humidity = document.querySelector('.humidity');
 const uvIndex = document.querySelector('.uv-index');
 const timeZone = document.querySelector('.time-zone');
 const dayDescription = document.querySelector('.day-description');
-const weatherIcon = document.querySelector('.icon-src')
+const weatherIcon = document.querySelector('.icon-src');
+const dayOneIcon = document.querySelector('.day-one-icon');
+const dayTwoIcon = document.querySelector('.day-two-icon');
+const dayThreeIcon = document.querySelector('.day-three-icon');
+const dayFourIcon = document.querySelector('.day-four-icon');
+const dayFiveIcon = document.querySelector('.day-five-icon');
+const daySixIcon = document.querySelector('.day-six-icon');
+const daySevenIcon = document.querySelector('.day-seven-icon');
+const dayOneTemp = document.querySelector('.day-one-temp');
+const dayTwoTemp = document.querySelector('.day-two-temp');
+const dayThreeTemp = document.querySelector('.day-three-temp');
+const dayFourTemp = document.querySelector('.day-four-temp')
+const dayFiveTemp = document.querySelector('.day-five-temp');
+const daySixTemp = document.querySelector('.day-six-temp');
+const daySevenTemp = document.querySelector('.day-seven-temp');
+
+const dayThree = document.querySelector('.day-three');
+const dayFour = document.querySelector('.day-four');
+const dayFive = document.querySelector('.day-five');
+const daySix = document.querySelector('.day-six');
+const daySeven = document.querySelector('.day-seven');
 
 searchForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -75,7 +95,28 @@ async function getLocationData(location) {
         timeZone.textContent = locationData.timezone;
         dayDescription.textContent = locationData.description;
 
-        weatherIcon.src = icons[locationData.currentConditions.icon] ?? cloudy;
+        weatherIcon.src = icons[locationData.currentConditions.icon] ?? cloudy; // Fallback when the icon is not available.
+        dayOneIcon.src = icons[locationData.days[0].icon] ?? cloudy;
+        dayTwoIcon.src = icons[locationData.days[1].icon] ?? cloudy;
+        dayThreeIcon.src = icons[locationData.days[2].icon] ?? cloudy;
+        dayFourIcon.src = icons[locationData.days[3].icon] ?? cloudy;
+        dayFiveIcon.src = icons[locationData.days[4].icon] ?? cloudy;
+        daySixIcon.src = icons[locationData.days[5].icon] ?? cloudy;
+        daySevenIcon.src = icons[locationData.days[6].icon] ?? cloudy;
+
+        dayOneTemp.textContent = `${locationData.days[0].temp}°c`;
+        dayTwoTemp.textContent = `${locationData.days[1].temp}°c`;
+        dayThreeTemp.textContent = `${locationData.days[2].temp}°c`;
+        dayFourTemp.textContent = `${locationData.days[3].temp}°c`;
+        dayFiveTemp.textContent = `${locationData.days[4].temp}°c`;
+        daySixTemp.textContent = `${locationData.days[5].temp}°c`;
+        daySevenTemp.textContent = `${locationData.days[6].temp}°c`;
+        
+        dayThree.textContent = `${new Date(locationData.days[2].datetimeEpoch * 1000).toLocaleDateString('en-US', { weekday: 'long'})}`;
+        dayFour.textContent = `${new Date(locationData.days[3].datetimeEpoch * 1000).toLocaleDateString('en-US', { weekday: 'long'})}`;
+        dayFive.textContent = `${new Date(locationData.days[4].datetimeEpoch * 1000).toLocaleDateString('en-US', { weekday: 'long'})}`;
+        daySix.textContent = `${new Date(locationData.days[5].datetimeEpoch * 1000).toLocaleDateString('en-US', { weekday: 'long'})}`;
+        daySeven.textContent = `${new Date(locationData.days[6].datetimeEpoch * 1000).toLocaleDateString('en-US', { weekday: 'long'})}`;
 
     } catch (error) {
         alert(error);
