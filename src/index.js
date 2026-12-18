@@ -71,6 +71,31 @@ const dayFive = document.querySelector('.day-five');
 const daySix = document.querySelector('.day-six');
 const daySeven = document.querySelector('.day-seven');
 
+const celsiusBtn = document.querySelector('.celcious');
+const fahrenheitBtn = document.querySelector('.farenheit');
+const dayTemps = [dayOneTemp, dayTwoTemp, dayThreeTemp, dayFourTemp, dayFiveTemp, daySixTemp, daySevenTemp];
+
+let unit = 'C';
+let tempsC = null; // stores the original Celsius values from the API
+
+const format = (c) => unit === 'C' ? `${c}°c` : `${(c * 9 / 5 + 32).toFixed(1)}°f`;
+
+function showTemps() {
+    if (!tempsC) return;
+    temperatureDiv.textContent = format(tempsC.current);
+    dayTemps.forEach((el, i) => el.textContent = format(tempsC.days[i]));
+}
+
+function setUnit(u) {
+    unit = u;
+    celsiusBtn.classList.toggle('active', u === 'C');
+    fahrenheitBtn.classList.toggle('active', u === 'F');
+    showTemps();
+}
+
+celsiusBtn.addEventListener('click', () => setUnit('C'));
+fahrenheitBtn.addEventListener('click', () => setUnit('F'));
+
 searchForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const location = input.value;
@@ -87,13 +112,18 @@ async function getLocationData(location) {
         console.log(locationData);
 
         locationDiv.textContent = locationData.resolvedAddress;
-        temperatureDiv.textContent = `${locationData.currentConditions.feelslike}°c`;
         descriptionDiv.textContent = locationData.currentConditions.conditions;
         windSpeed.textContent = `${locationData.currentConditions.windspeed} km/h`;
         humidity.textContent = `${locationData.currentConditions.humidity}%`;
         uvIndex.textContent = locationData.currentConditions.uvindex;
         timeZone.textContent = locationData.timezone;
         dayDescription.textContent = locationData.description;
+
+        tempsC = {
+            current: locationData.currentConditions.feelslike,
+            days: locationData.days.slice(0, 7).map(d => d.temp),
+        };
+        showTemps();
 
         weatherIcon.src = icons[locationData.currentConditions.icon] ?? cloudy; // Fallback when the icon is not available.
         dayOneIcon.src = icons[locationData.days[0].icon] ?? cloudy;
@@ -103,14 +133,6 @@ async function getLocationData(location) {
         dayFiveIcon.src = icons[locationData.days[4].icon] ?? cloudy;
         daySixIcon.src = icons[locationData.days[5].icon] ?? cloudy;
         daySevenIcon.src = icons[locationData.days[6].icon] ?? cloudy;
-
-        dayOneTemp.textContent = `${locationData.days[0].temp}°c`;
-        dayTwoTemp.textContent = `${locationData.days[1].temp}°c`;
-        dayThreeTemp.textContent = `${locationData.days[2].temp}°c`;
-        dayFourTemp.textContent = `${locationData.days[3].temp}°c`;
-        dayFiveTemp.textContent = `${locationData.days[4].temp}°c`;
-        daySixTemp.textContent = `${locationData.days[5].temp}°c`;
-        daySevenTemp.textContent = `${locationData.days[6].temp}°c`;
         
         dayThree.textContent = `${new Date(locationData.days[2].datetimeEpoch * 1000).toLocaleDateString('en-US', { weekday: 'long'})}`;
         dayFour.textContent = `${new Date(locationData.days[3].datetimeEpoch * 1000).toLocaleDateString('en-US', { weekday: 'long'})}`;
@@ -127,6 +149,7 @@ async function getLocationData(location) {
 }
 
 function clearPage () {
+    tempsC = null;
     locationDiv.innerHTML = '';
     temperatureDiv.innerHTML = '';
     descriptionDiv.innerHTML = '';
